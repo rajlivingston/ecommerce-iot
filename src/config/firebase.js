@@ -3,22 +3,34 @@ const path = require('path');
 const fs = require('fs');
 
 // Load service account
-const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT;
-
 let serviceAccount;
-if (serviceAccountPath && fs.existsSync(serviceAccountPath)) {
-  serviceAccount = require(path.resolve(serviceAccountPath));
-} else {
-  // Fallback: try default file in same directory
-  const defaultPath = path.join(__dirname,);
-  if (fs.existsSync(defaultPath)) {
-    serviceAccount = require(defaultPath);
-  } else {
-    console.error('⚠️  Firebase service account file not found!');
-    console.error('    Download it from: Firebase Console > Project Settings > Service Accounts');
-    console.error('    Save as: node-backend/firebase-service-account.json');
-    process.exit(1);
+
+try {
+  // Check if FIREBASE_SERVICE_ACCOUNT is provided as a JSON string
+  if (process.env.FIREBASE_SERVICE_ACCOUNT && process.env.FIREBASE_SERVICE_ACCOUNT.trim().startsWith('{')) {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  } 
+  // Else, check if it's provided as a file path
+  else if (process.env.FIREBASE_SERVICE_ACCOUNT && fs.existsSync(process.env.FIREBASE_SERVICE_ACCOUNT)) {
+    serviceAccount = require(path.resolve(process.env.FIREBASE_SERVICE_ACCOUNT));
+  } 
+  // Fallback: try default file in the node-backend root directory
+  else {
+    const defaultPath = path.join(__dirname, '../../firebase-service-account.json');
+    if (fs.existsSync(defaultPath)) {
+      serviceAccount = require(defaultPath);
+    }
   }
+} catch (error) {
+  console.error('⚠️  Error parsing Firebase credentials from environment:', error.message);
+  process.exit(1);
+}
+
+if (!serviceAccount) {
+  console.error('⚠️  Firebase service account file or environment variable not found!');
+  console.error('    Provide the FIREBASE_SERVICE_ACCOUNT env var as a JSON string or file path,');
+  console.error('    Or save as: node-backend/firebase-service-account.json');
+  process.exit(1);
 }
 
 if (!admin.apps.length) {
