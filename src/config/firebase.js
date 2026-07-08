@@ -3,14 +3,14 @@ const path = require('path');
 const fs = require('fs');
 
 // Load service account
-const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT;
 
 let serviceAccount;
 if (serviceAccountPath && fs.existsSync(serviceAccountPath)) {
   serviceAccount = require(path.resolve(serviceAccountPath));
 } else {
   // Fallback: try default file in same directory
-  const defaultPath = path.join(__dirname, '../../firebase-service-account.json');
+  const defaultPath = path.join(__dirname,);
   if (fs.existsSync(defaultPath)) {
     serviceAccount = require(defaultPath);
   } else {
